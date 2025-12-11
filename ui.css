@@ -1,0 +1,197 @@
+/**
+ * ChatGPT Prompt Buttons - Styles
+ * Modern, responsive UI with dark/light theme support
+ */
+
+.chatgpt-prompt-toolbar {
+    margin: 12px 0;
+    padding: 12px;
+    background: var(--toolbar-bg, #f7f7f8);
+    border: 1px solid var(--toolbar-border, #e5e5e5);
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    z-index: 1000;
+}
+
+/* Dark theme support - detect ChatGPT's dark mode */
+.dark .chatgpt-prompt-toolbar,
+html.dark .chatgpt-prompt-toolbar,
+[data-theme="dark"] .chatgpt-prompt-toolbar {
+    --toolbar-bg: transparent;
+    /* Seamless blend */
+    --toolbar-border: transparent;
+    --button-text: #ececf1;
+    box-shadow: none;
+    padding: 0;
+    /* Remove padding to fit naturally */
+    border: none;
+}
+
+.toolbar-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Collapse button */
+.toolbar-collapse-btn {
+    background: var(--button-bg, #212121);
+    border: 1px solid #e5e5e5;
+    color: var(--button-text, #ececf1);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.toolbar-collapse-btn:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(142, 142, 160, 0.6);
+}
+
+.toolbar-collapse-btn:active {
+    transform: translateY(0);
+}
+
+/* Buttons container */
+.toolbar-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+    transition: all 0.3s ease;
+}
+
+/* Individual prompt buttons */
+.prompt-btn {
+    background: transparent;
+    color: var(--button-text, #ececf1);
+    border: 1px solid rgba(142, 142, 160, 0.3);
+    border-radius: 9999px;
+    /* Pill shape */
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    line-height: normal;
+}
+
+/* Hover effect */
+.prompt-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(142, 142, 160, 0.6);
+}
+
+/* Light mode specific overrides */
+html:not(.dark) .prompt-btn {
+    color: #40414f;
+    border-color: rgba(0, 0, 0, 0.1);
+}
+
+html:not(.dark) .prompt-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+.prompt-btn:active {
+    transform: translateY(1px);
+}
+
+/* Active state animation */
+.prompt-btn.active {
+    background: rgba(16, 163, 127, 0.1);
+    border-color: #10a37f;
+    color: #10a37f;
+}
+
+/* Tooltip on hover */
+.prompt-btn:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: black;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    animation: fadeIn 0.2s ease forwards;
+    z-index: 1001;
+    max-width: 300px;
+    white-space: normal;
+    text-align: center;
+}
+
+.prompt-btn:hover::before {
+    content: '';
+    position: absolute;
+    bottom: 115%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: black;
+    opacity: 0;
+    animation: fadeIn 0.2s ease forwards;
+    z-index: 1001;
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+    }
+}
+
+/* Collapsed state */
+.chatgpt-prompt-toolbar.collapsed .toolbar-buttons {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+.chatgpt-prompt-toolbar.collapsed {
+    padding: 8px 12px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .toolbar-buttons {
+        gap: 6px;
+    }
+
+    .prompt-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+}
+
+/* Custom scrollbar for overflow */
+.toolbar-buttons::-webkit-scrollbar {
+    height: 6px;
+}
+
+.toolbar-buttons::-webkit-scrollbar-track {
+    background: var(--toolbar-bg, #f7f7f8);
+    border-radius: 3px;
+}
+
+.toolbar-buttons::-webkit-scrollbar-thumb {
+    background: var(--toolbar-border, #e5e5e5);
+    border-radius: 3px;
+}
+
+.toolbar-buttons::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}

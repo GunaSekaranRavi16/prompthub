@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PromptHub</title>
+  <style>
+    :root {
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --bg-body: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border-color: #E2E8F0;
+      --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+      --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 380px;
+      min-height: 500px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      padding: 20px;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .header h1 span {
+      color: var(--primary);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Forms & Inputs */
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      background: #FAFAFA;
+      transition: all 0.2s ease;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--text-muted);
+      background: #F8FAFC;
+    }
+
+    .btn-small {
+      padding: 6px 12px;
+      font-size: 12px;
+      width: auto;
+    }
+
+    /* Lists */
+    .custom-prompts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .prompt-item {
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .prompt-item:hover {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+
+    .prompt-content {
+      flex: 1;
+    }
+
+    .prompt-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .prompt-template {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.4;
+    }
+
+    /* Edit Mode specific adjustments */
+    .edit-mode {
+      background: #EFF6FF;
+      /* bg-blue-50 */
+      border-color: var(--primary);
+    }
+
+    .prompt-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: none;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+
+    .action-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-main);
+    }
+
+    .action-btn.delete:hover {
+      color: #EF4444;
+      background: #FEF2F2;
+    }
+
+    /* Utility */
+    .hidden {
+      display: none !important;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    #successMessage {
+      margin-bottom: 12px;
+    }
+
+    .success-banner {
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+      color: #166534;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* User badge */
+    .user-badge {
+      background: #EFF6FF;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid #DBEAFE;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .user-email {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .sync-icon {
+      font-size: 11px;
+      color: #059669;
+      background: #D1FAE5;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Welcome Guide Modal */
+    .guide-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.2);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .guide-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .guide-modal {
+      width: 85%;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      transform: translateY(20px);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: center;
+      position: relative;
+    }
+
+    .guide-overlay.active .guide-modal {
+      transform: translateY(0);
+    }
+
+    .guide-title {
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .guide-list {
+      text-align: left;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .guide-item {
+      font-size: 13px;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.4;
+    }
+
+    .guide-item-icon {
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .guide-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(118, 75, 162, 0.25);
+    }
+
+    .guide-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(118, 75, 162, 0.35);
+      opacity: 0.95;
+    }
+  </style>
+
+  <!-- Firebase Scripts -->
+  <script src="lib/firebase-app-compat.js"></script>
+  <script src="lib/firebase-auth-compat.js"></script>
+  <script src="lib/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>Prompt<span>Hub</span></h1>
+    <p class="subtitle">Supercharge your ChatGPT workflow</p>
+  </div>
+
+  <div id="successMessage"></div>
+
+  <!-- Auth Section (Logged Out) -->
+  <div id="authSection" class="card hidden">
+    <div class="section-title">✨ Get Started</div>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px; text-align: center;">
+      Sync your prompts across all your devices securely.
+    </p>
+    <button id="loginBtn" class="btn" style="margin-bottom: 8px;">Sign In</button>
+    <button id="signupBtn" class="btn btn-outline">Create Account</button>
+  </div>
+
+  <!-- User Section (Logged In) -->
+  <div id="userSection" class="card hidden">
+    <div class="user-badge">
+      <span id="userEmail" class="user-email">user@example.com</span>
+      <span id="syncStatus" class="sync-icon">SYNCED</span>
+    </div>
+    <button id="logoutBtn" class="btn btn-outline btn-small" style="width: 100%;">Sign Out</button>
+  </div>
+
+  <!-- Add Prompt Form -->
+  <div id="addPromptSection" class="card hidden">
+    <div class="section-title">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+      </svg>
+      Create Prompt Button
+    </div>
+    <form id="addPromptForm">
+      <div class="input-group">
+        <input type="text" id="promptName" placeholder="Button Label (e.g. 'Fix Grammar')" required maxlength="30" />
+      </div>
+      <div class="input-group">
+        <textarea id="promptTemplate" placeholder="Prompt Template. Use {TEXT} where the input goes."
+          required></textarea>
+      </div>
+      <button type="submit" class="btn">Create Button</button>
+    </form>
+  </div>
+
+  <!-- Prompts List -->
+  <div id="promptsListSection" class="card hidden">
+    <div class="section-title">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+      </svg>
+      Your Buttons
+    </div>
+    <div class="custom-prompts-list" id="customPromptsList">
+      <div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 20px;">
+        Loading your prompts...
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome Guide Modal -->
+  <div id="guideOverlay" class="guide-overlay hidden">
+    <div class="guide-modal">
+      <div class="guide-title">🚀 Welcome to PromptHub!</div>
+
+      <div class="guide-list">
+        <div class="guide-item">
+          <span class="guide-item-icon">⚡</span>
+          <span>Use <strong>1-click prompt buttons</strong> directly inside ChatGPT</span>
+        </div>
+        <div class="guide-item">
+          <span class="guide-item-icon">✍️</span>
+          <span>Create and manage your <strong>favorite prompts</strong> here</span>
+        </div>
+        <div class="guide-item">
+          <span class="guide-item-icon">🔄</span>
+          <span><strong>Cloud Sync</strong> is now active across all your devices</span>
+        </div>
+        <div class="guide-item">
+          <span class="guide-item-icon">🔒</span>
+          <span>Upgrade to unlock <strong>unlimited prompts</strong></span>
+        </div>
+      </div>
+
+      <button id="closeGuideBtn" class="guide-btn">
+        Got it! Let's Go ✨
+      </button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
