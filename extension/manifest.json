@@ -4,15 +4,11 @@
   "version": "1.0.0",
   "description": "Write smarter with 1-click prompt buttons for ChatGPT. Create, save, and sync your favorite prompts.",
   "permissions": [
-    "storage",
-    "tabs"
+    "storage"
   ],
   "host_permissions": [
     "https://chat.openai.com/*",
-    "https://chatgpt.com/*",
-    "https://www.gstatic.com/*",
-    "https://*.firebaseapp.com/*",
-    "https://*.googleapis.com/*"
+    "https://chatgpt.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -50,13 +46,20 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "firebase-config.js",
-        "login.html",
-        "signup.html"
+        "icons/icon-128.png",
+        "icons/icon-48.png",
+        "icons/icon-16.png",
+        "callback.html"
       ],
       "matches": [
         "<all_urls>"
       ]
     }
-  ]
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://loginprompthub.netlify.app/*",
+      "http://localhost:*/*"
+    ]
+  }
 }

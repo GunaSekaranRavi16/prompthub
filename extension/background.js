@@ -58,6 +58,37 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 });
 
 /**
+ * Handle External Auth Messages (from Website)
+ */
+chrome.runtime.onMessageExternal.addListener(async (request, sender, sendResponse) => {
+  console.log('Received external message:', request.type);
+
+  if (request.type === 'AUTH_SUCCESS') {
+    const { token, uid, email, prompts } = request;
+
+    if (token && uid) {
+      // 1. Store Auth Data
+      await chrome.storage.local.set({
+        authToken: token,
+        userId: uid,
+        userEmail: email || '',
+        lastSync: Date.now()
+      });
+
+      // 2. Store Prompts (if sent)
+      if (prompts && Array.isArray(prompts)) {
+        await chrome.storage.local.set({ customPrompts: prompts });
+      }
+
+      console.log('✅ Auth success handled in background. Storage updated.');
+      sendResponse({ success: true });
+    } else {
+      sendResponse({ success: false, error: 'Missing token or uid' });
+    }
+  }
+});
+
+/**
  * Get all prompts (predefined + custom)
  */
 async function getAllPrompts() {

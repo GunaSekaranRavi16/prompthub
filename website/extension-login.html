@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptHub - Extension Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <script>
+        window.onerror = function (msg, url, line) {
+            alert("JS Error: " + msg + "\nURL: " + url + "\nLine: " + line);
+            return false;
+        };
+    </script>
+    <div class="login-container">
+        <div class="header">
+            <h1>Prompt<span>Hub</span></h1>
+            <p>Sign in to sync your extension</p>
+        </div>
+
+        <div class="card">
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="you@example.com" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" id="submitBtn" class="btn-primary">Sign In</button>
+            </form>
+            <div class="footer-link">
+                Don't have an account? <a href="extension-signup.html" id="switchAuthLink">Sign Up</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+
+    <!-- App Logic -->
+    <script src="js/firebase-init.js?v=4"></script>
+    <script src="js/login.js?v=4"></script>
+</body>
+
+</html>

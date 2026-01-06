@@ -1,0 +1,5 @@
+
+# Local Netlify folder
+.netlify
+extension.zip
+node_modules

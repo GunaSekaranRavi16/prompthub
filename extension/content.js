@@ -6,6 +6,9 @@
 let toolbar = null;
 let isCollapsed = false;
 let prompts = [];
+// State for smart replacement
+let originalText = '';
+let lastAppliedOutcome = null;
 
 async function init() {
     await loadPrompts();
@@ -170,8 +173,22 @@ function applyPrompt(prompt) {
 
     console.log('✅ Input field found:', inputField);
 
+    console.log('✅ Input field found:', inputField);
+
     const currentText = inputField.value || '';
-    const formattedPrompt = prompt.template.replace('{TEXT}', currentText);
+
+    // Smart Replacement: Use original text if users haven't edited the result
+    let baseText = currentText;
+    if (lastAppliedOutcome !== null && currentText === lastAppliedOutcome) {
+        baseText = originalText;
+        console.log('🔄 Reverting to original text:', baseText);
+    } else {
+        originalText = currentText;
+        console.log('📝 Capturing new original text:', originalText);
+    }
+
+    const formattedPrompt = prompt.template.replace('{TEXT}', baseText);
+    lastAppliedOutcome = formattedPrompt; // Update state
 
     console.log('📝 Setting text:', formattedPrompt.substring(0, 50) + '...');
 
@@ -180,8 +197,8 @@ function applyPrompt(prompt) {
         inputField.focus();
         inputField.click();
 
-        // Select all existing text
-        inputField.select();
+        // Select all existing text using range to ensure full selection
+        inputField.setSelectionRange(0, inputField.value.length);
 
         // Use execCommand to insert text (this works with React)
         const success = document.execCommand('insertText', false, formattedPrompt);
@@ -239,6 +256,164 @@ function refreshToolbar() {
     buttonsContainer.innerHTML = '';
     prompts.forEach(prompt => {
         buttonsContainer.appendChild(createPromptButton(prompt));
+    });
+}
+
+initUserGuide();
+
+function initUserGuide() {
+    chrome.storage.local.get(['showUserGuide'], (result) => {
+        // Default to true if undefined
+        if (result.showUserGuide !== false) {
+            injectUserGuide();
+        }
+    });
+}
+
+function injectUserGuide() {
+    if (document.getElementById('ph-guide-overlay')) return;
+
+    // Inject CSS
+    const style = document.createElement('style');
+    style.textContent = `
+        .ph-guide-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            opacity: 0;
+            animation: ph-fadeIn 0.3s forwards;
+        }
+
+        .ph-guide-modal {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            color: white;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            transform: translateY(20px);
+            animation: ph-slideUp 0.3s forwards 0.1s;
+        }
+
+        .ph-guide-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ph-guide-content {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #d1d5db;
+            margin-bottom: 25px;
+        }
+
+        .ph-guide-step {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .ph-guide-icon {
+            color: #3b82f6;
+            font-size: 18px;
+        }
+
+        .ph-guide-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .ph-checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #9ca3af;
+            cursor: pointer;
+        }
+
+        .ph-btn-primary {
+            background: #2563EB;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .ph-btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        @keyframes ph-fadeIn { to { opacity: 1; } }
+        @keyframes ph-slideUp { to { transform: translateY(0); } }
+    `;
+    document.head.appendChild(style);
+
+    // Create Modal
+    const overlay = document.createElement('div');
+    overlay.id = 'ph-guide-overlay';
+    overlay.className = 'ph-guide-overlay';
+
+    overlay.innerHTML = `
+        <div class="ph-guide-modal">
+            <div class="ph-guide-title">Welcome to PromptHub! 🚀</div>
+            <div class="ph-guide-content">
+                <div class="ph-guide-step">
+                    <span class="ph-guide-icon">1️⃣</span>
+                    <span><strong>Select text</strong> in your chat to use generic generic prompts.</span>
+                </div>
+                <div class="ph-guide-step">
+                    <span class="ph-guide-icon">2️⃣</span>
+                    <span>Click any <strong>Prompt Button</strong> below the input box to instantly insert text.</span>
+                </div>
+                <div class="ph-guide-step">
+                    <span class="ph-guide-icon">3️⃣</span>
+                    <span>Create your own custom buttons in the <strong>Extension Popup</strong>.</span>
+                </div>
+            </div>
+            <div class="ph-guide-footer">
+                <label class="ph-checkbox-wrapper">
+                    <input type="checkbox" id="ph-dont-show"> Don't show again
+                </label>
+                <button id="ph-close-guide" class="ph-btn-primary">Got it!</button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    // Event Listeners
+    const closeBtn = overlay.querySelector('#ph-close-guide');
+    const dontShowCheckbox = overlay.querySelector('#ph-dont-show');
+
+    closeBtn.addEventListener('click', () => {
+        if (dontShowCheckbox.checked) {
+            chrome.storage.local.set({ showUserGuide: false });
+        }
+        overlay.remove();
     });
 }
 
